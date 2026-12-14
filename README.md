@@ -32,6 +32,31 @@ $env:EXPERIMENT_LENS_API_URL = "http://127.0.0.1:8000"
 
 For Streamlit Community Cloud, use `src/experiment_lens/ui.py` as the main file. The root `requirements.txt` supplies the dependencies and the default mode runs as one process. [Streamlit dependency discovery](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
 
+## Docker Quickstart
+
+From the repository root, start the services with Docker Compose.
+
+```sh
+docker compose up --build
+```
+
+Open [Streamlit](http://127.0.0.1:8501) or the [FastAPI docs](http://127.0.0.1:8000/docs). The UI sends analyses to the API, which stores audit records in the `audit-data` volume. Run `docker compose down` to stop both services and retain the audit history.
+
+The Dockerfile and Compose YAML were parsed and checked locally. Docker Desktop was unavailable for an image build or container startup check. [Failure modes and guardrail boundaries](FAILURE_MODES.md)
+
+## Performance & Cost Profile
+
+Measured on Windows x64 with Python 3.14.6 using 30 timed calls per operation after warmup. Reproduce with `python scripts/benchmark.py` from an environment with the project dependencies installed.
+
+| Core operation | p50 (ms) | p95 (ms) | Peak Python memory (MiB) | Operations/sec |
+| --- | ---: | ---: | ---: | ---: |
+| Binary power planning | 15.631 | 17.798 | 0.030 | 63.37 |
+| A/B with CUPED, checkout preset | 4.172 | 5.147 | 0.274 | 234.72 |
+| Sequential analysis, peeking preset | 0.162 | 0.234 | 0.012 | 5,852.17 |
+| Difference-in-differences, regional policy preset | 5.545 | 6.056 | 0.624 | 180.03 |
+
+The benchmark calls the analysis functions directly with prepared inputs and reuses the sequential boundary cache. Timings exclude input preparation, HTTP, rendering, and audit writes. Peak memory is traced with `tracemalloc` on a separate warm call and covers allocations visible to Python's tracer. All workloads run offline with no metered API or LLM usage. Local compute and hosting costs depend on the environment.
+
 ## Workbench
 
 | Tab | What you can do |
