@@ -15,3 +15,7 @@ Added `cuped.py`, `sequential.py`, and their tests. CUPED uses the pooled relati
 ## 4. Difference-in-differences
 
 Added `causal.py` and its tests. The analysis compares the treated and control groups before and after their shared launch, checks whether those groups already had different slopes, and shows the effect by period relative to the last pre-period. All 30 tests passed. The fitted effect was +3.4617 for a true +3.5 (p = 7.37e-37). The diagnostic detected the deliberately divergent slopes, and the event study matched the directly calculated period gaps. Tests also covered too few clusters, a single pre-period, invalid cohort timing, and incomplete or duplicate panels. The fallback reports HC3 with an explicit warning about within-unit dependence.
+
+## 5. Verdicts, SQLite, and the API
+
+Added `decision.py`, `storage.py`, `api.py`, audit schemas, and API/decision tests. A traffic allocation failure stops the readout before outcomes are read. Otherwise the chosen primary estimate drives the decision, and a guardrail with statistically significant harm after BH correction triggers a rollback. The API saves successful analysis summaries, including blocked SRM readouts, in SQLite. All 38 tests passed, covering every route, persistence across app instances, verdict direction, guardrail overrides, pagination, malformed inputs, and missing presets. The installed Starlette version emitted one deprecation warning for its HTTPX-based test client.

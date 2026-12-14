@@ -1,5 +1,6 @@
 """Typed inputs and outputs shared by the workbench and HTTP API."""
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -80,8 +81,7 @@ class Metric(Model):
     higher_is_better: bool = True
 
 
-class ABRequest(Model):
-    rows: list[Row] = Field(min_length=1)
+class ABOptions(Model):
     primary: Metric
     secondary: list[Metric] = Field(default_factory=list)
     guardrails: list[Metric] = Field(default_factory=list)
@@ -91,6 +91,10 @@ class ABRequest(Model):
     treatment: str = "treatment"
     expected_treatment_share: Probability = 0.5
     alpha: Probability = 0.05
+
+
+class ABRequest(ABOptions):
+    rows: list[Row] = Field(min_length=1)
 
 
 class SequentialRequest(Model):
@@ -162,3 +166,14 @@ class DecisionResult(Model):
     primary: ABResult | None = None
     cuped: CUPEDResult | None = None
     metrics: list[MetricResult] = Field(default_factory=list)
+
+
+AuditKind = Literal["ab", "sequential", "did"]
+AuditResult = DecisionResult | SequentialResult | DiDResult
+
+
+class AuditRecord(Model):
+    id: int
+    created_at: datetime
+    kind: AuditKind
+    result: AuditResult
