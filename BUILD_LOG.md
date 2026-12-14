@@ -19,3 +19,7 @@ Added `causal.py` and its tests. The analysis compares the treated and control g
 ## 5. Verdicts, SQLite, and the API
 
 Added `decision.py`, `storage.py`, `api.py`, audit schemas, and API/decision tests. A traffic allocation failure stops the readout before outcomes are read. Otherwise the chosen primary estimate drives the decision, and a guardrail with statistically significant harm after BH correction triggers a rollback. The API saves successful analysis summaries, including blocked SRM readouts, in SQLite. All 38 tests passed, covering every route, persistence across app instances, verdict direction, guardrail overrides, pagination, malformed inputs, and missing presets. The installed Starlette version emitted one deprecation warning for its HTTPX-based test client.
+
+## 6. Streamlit workbench and final verification
+
+Added `ui.py` and Streamlit smoke tests, and finished the README with launch commands, dataset formats, and statistical assumptions. The four tabs cover sample planning, A/B and CUPED readouts, repeated looks, and the regional rollout. The UI handles invalid inputs and missing uploads without interrupting the other tabs. The direct mode needs one process, and optional API mode records analysis results in the SQLite history. A fresh full suite passed 41 tests with zero failures. Editable installation and dependency checks passed. Both servers returned HTTP 200 on loopback. The only pytest warning came from Starlette deprecating its HTTPX TestClient integration.
