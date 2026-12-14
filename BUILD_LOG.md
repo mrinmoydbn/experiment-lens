@@ -11,3 +11,7 @@ Added `stats_core.py` and its tests. The engine checks traffic proportions, esti
 ## 3. CUPED and sequential monitoring
 
 Added `cuped.py`, `sequential.py`, and their tests. CUPED uses the pooled relationship between past activity and current outcomes. On a fixture with correlation 0.699, adjustment reduced the standard error by 29.54% and estimated a lift of 0.3634 for a true lift of 0.35. A missing, invalid, or constant covariate falls back to the unadjusted result with a warning. The sequential test sets boundaries from the probability of first crossing under the null. In 300 five-look runs, the naive method falsely stopped 47 times (15.67%) and the O'Brien-Fleming design stopped 12 times (4.00%). All 26 tests passed, including an independent two-look integration and the day-4 false alarm example.
+
+## 4. Difference-in-differences
+
+Added `causal.py` and its tests. The analysis compares the treated and control groups before and after their shared launch, checks whether those groups already had different slopes, and shows the effect by period relative to the last pre-period. All 30 tests passed. The fitted effect was +3.4617 for a true +3.5 (p = 7.37e-37). The diagnostic detected the deliberately divergent slopes, and the event study matched the directly calculated period gaps. Tests also covered too few clusters, a single pre-period, invalid cohort timing, and incomplete or duplicate panels. The fallback reports HC3 with an explicit warning about within-unit dependence.
